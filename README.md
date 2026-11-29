@@ -63,7 +63,7 @@ curl -fo "${CRASHDIR}/CrashCore.upx" -L https://ghfast.top/https://github.com/Du
 |-----|-----|-----|
 |Yacd-meta|`Yacd-meta.tar.gz`|<https://yacd.metacubex.one>|
 |metacubexd|`metacubexd.tar.gz`|<https://metacubex.github.io/metacubexd/>|
-|zashboard|`zashboard.tar.gz`|<https://board.zash.run.place>|
+|zashboard|`zashboard.tar.gz`|~~<https://board.zash.run.place>~~（已下线）|
 |sing-box dashboard|`sing-box-dashboard.tar.gz`|<https://sing-box-dashboard.sagernet.org>|
 
 连接 SSH 后执行如下命令：
@@ -78,7 +78,7 @@ curl -fL https://ghfast.top/https://github.com/DustinWin/proxy-tools/releases/do
 curl -fL https://ghfast.top/https://github.com/DustinWin/proxy-tools/releases/download/Dashboard/sing-box-dashboard.tar.gz | tar -zx -C "${CRASHDIR}/ui/" && "${CRASHDIR}/start.sh" restart
 ```
 - 注：若使用基于 [Chromium 项目](https://www.chromium.org/Home/)开发的浏览器无法访问在线 Dashboard 面板时，以 [Chrome 浏览器](https://www.google.com/chrome/)为例，需要设置该网址域名“允许显示不安全内容”。方法如下：  
-进入设置 → 隐私和安全 → 网站设置 → 更多内容设置 → 不安全内容（或者地址栏直接打开 chrome://settings/content/insecureContent 进行设置），在“允许显示不安全内容”内添加网址域名如：`board.zash.run.place`
+进入设置 → 隐私和安全 → 网站设置 → 更多内容设置 → 不安全内容（或者地址栏直接打开 chrome://settings/content/insecureContent 进行设置），在“允许显示不安全内容”内添加网址域名如：`metacubex.github.io`
 
 ## 3. 安装 AdGuard Home
 <details>
