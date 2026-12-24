@@ -21,22 +21,22 @@
 <summary>① 首次导入</summary>
 
 ➊ 通过脚本导入（推荐）  
-连接 SSH 后执行命令 `sc` 即可打开 ShellCrash 配置脚本，依次进入主菜单 → 9) 更新与支持 → 2) 切换/更新内核文件 → 6) 使用自定义内核 → 9) 自定义内核链接，粘贴内核下载链接如 `https://ghfast.top/https://github.com/DustinWin/proxy-tools/releases/download/mihomo/mihomo-meta-linux-arm64.upx` 并回车，后选择“自定义内核的类型”如“1) Mihomo(Meta)”  
+连接 SSH 后执行命令 `sc` 即可打开 ShellCrash 配置脚本，依次进入主菜单 → 9) 更新与支持 → 2) 切换/更新内核文件 → 6) 使用自定义内核 → 9) 自定义内核链接，粘贴内核下载链接如 `https://gh-proxy.com/https://github.com/DustinWin/proxy-tools/releases/download/mihomo/mihomo-meta-linux-arm64.upx` 并回车，后选择“自定义内核的类型”如“1) Mihomo(Meta)”  
 ➋ 通过命令导入
 连接 SSH 后执行如下命令：
 ```shell
 # mihomo 内核 Meta 版
-curl -fo /tmp/CrashCore.upx -L https://ghfast.top/https://github.com/DustinWin/proxy-tools/releases/download/mihomo/mihomo-meta-linux-arm64.upx && sc
+curl -fo /tmp/CrashCore.upx -L https://gh-proxy.com/https://github.com/DustinWin/proxy-tools/releases/download/mihomo/mihomo-meta-linux-arm64.upx && sc
 # mihomo 内核 Alpha 版
-curl -fo /tmp/CrashCore.upx -L https://ghfast.top/https://github.com/DustinWin/proxy-tools/releases/download/mihomo/mihomo-alpha-linux-arm64.upx && sc
+curl -fo /tmp/CrashCore.upx -L https://gh-proxy.com/https://github.com/DustinWin/proxy-tools/releases/download/mihomo/mihomo-alpha-linux-arm64.upx && sc
 # sing-box 内核 reF1nd-Stable 版
-curl -fo /tmp/CrashCore.upx -L https://ghfast.top/https://github.com/DustinWin/proxy-tools/releases/download/sing-box/sing-box-ref1nd-stable-linux-arm64.upx && sc
+curl -fo /tmp/CrashCore.upx -L https://gh-proxy.com/https://github.com/DustinWin/proxy-tools/releases/download/sing-box/sing-box-ref1nd-stable-linux-arm64.upx && sc
 # sing-box 内核 reF1nd-Testing 版
-curl -fo /tmp/CrashCore.upx -L https://ghfast.top/https://github.com/DustinWin/proxy-tools/releases/download/sing-box/sing-box-ref1nd-testing-linux-arm64.upx && sc
+curl -fo /tmp/CrashCore.upx -L https://gh-proxy.com/https://github.com/DustinWin/proxy-tools/releases/download/sing-box/sing-box-ref1nd-testing-linux-arm64.upx && sc
 # sing-box 内核 Stable 版
-curl -fo /tmp/CrashCore.upx -L https://ghfast.top/https://github.com/DustinWin/proxy-tools/releases/download/sing-box/sing-box-stable-linux-arm64.upx && sc
+curl -fo /tmp/CrashCore.upx -L https://gh-proxy.com/https://github.com/DustinWin/proxy-tools/releases/download/sing-box/sing-box-stable-linux-arm64.upx && sc
 # sing-box 内核 Testing 版
-curl -fo /tmp/CrashCore.upx -L https://ghfast.top/https://github.com/DustinWin/proxy-tools/releases/download/sing-box/sing-box-testing-linux-arm64.upx && sc
+curl -fo /tmp/CrashCore.upx -L https://gh-proxy.com/https://github.com/DustinWin/proxy-tools/releases/download/sing-box/sing-box-testing-linux-arm64.upx && sc
 ```
 此时脚本会自动“发现可用的内核文件”，选择 1 加载，后选择“自定义内核的类型”
 </details>
@@ -49,17 +49,17 @@ curl -fo /tmp/CrashCore.upx -L https://ghfast.top/https://github.com/DustinWin/p
 连接 SSH 后执行如下命令：
 ```shell
 # mihomo 内核 Meta 版
-curl -fo "${CRASHDIR}/CrashCore.upx" -L https://ghfast.top/https://github.com/DustinWin/proxy-tools/releases/download/mihomo/mihomo-meta-linux-arm64.upx && "${CRASHDIR}/start.sh" restart
+curl -fo "${CRASHDIR}/CrashCore.upx" -L https://gh-proxy.com/https://github.com/DustinWin/proxy-tools/releases/download/mihomo/mihomo-meta-linux-arm64.upx && "${CRASHDIR}/start.sh" restart
 # mihomo 内核 Alpha 版
-curl -fo "${CRASHDIR}/CrashCore.upx" -L https://ghfast.top/https://github.com/DustinWin/proxy-tools/releases/download/mihomo/mihomo-alpha-linux-arm64.upx && "${CRASHDIR}/start.sh" restart
+curl -fo "${CRASHDIR}/CrashCore.upx" -L https://gh-proxy.com/https://github.com/DustinWin/proxy-tools/releases/download/mihomo/mihomo-alpha-linux-arm64.upx && "${CRASHDIR}/start.sh" restart
 # sing-box 内核 reF1nd-Stable 版
-curl -fo "${CRASHDIR}/CrashCore.upx" -L https://ghfast.top/https://github.com/DustinWin/proxy-tools/releases/download/sing-box/sing-box-ref1nd-stable-linux-arm64.upx && "${CRASHDIR}/start.sh" restart
+curl -fo "${CRASHDIR}/CrashCore.upx" -L https://gh-proxy.com/https://github.com/DustinWin/proxy-tools/releases/download/sing-box/sing-box-ref1nd-stable-linux-arm64.upx && "${CRASHDIR}/start.sh" restart
 # sing-box 内核 reF1nd-Testing 版
-curl -fo "${CRASHDIR}/CrashCore.upx" -L https://ghfast.top/https://github.com/DustinWin/proxy-tools/releases/download/sing-box/sing-box-ref1nd-testing-linux-arm64.upx && "${CRASHDIR}/start.sh" restart
+curl -fo "${CRASHDIR}/CrashCore.upx" -L https://gh-proxy.com/https://github.com/DustinWin/proxy-tools/releases/download/sing-box/sing-box-ref1nd-testing-linux-arm64.upx && "${CRASHDIR}/start.sh" restart
 # sing-box 内核 Stable 版
-curl -fo "${CRASHDIR}/CrashCore.upx" -L https://ghfast.top/https://github.com/DustinWin/proxy-tools/releases/download/sing-box/sing-box-stable-linux-arm64.upx && "${CRASHDIR}/start.sh" restart
+curl -fo "${CRASHDIR}/CrashCore.upx" -L https://gh-proxy.com/https://github.com/DustinWin/proxy-tools/releases/download/sing-box/sing-box-stable-linux-arm64.upx && "${CRASHDIR}/start.sh" restart
 # sing-box 内核 Testing 版
-curl -fo "${CRASHDIR}/CrashCore.upx" -L https://ghfast.top/https://github.com/DustinWin/proxy-tools/releases/download/sing-box/sing-box-testing-linux-arm64.upx && "${CRASHDIR}/start.sh" restart
+curl -fo "${CRASHDIR}/CrashCore.upx" -L https://gh-proxy.com/https://github.com/DustinWin/proxy-tools/releases/download/sing-box/sing-box-testing-linux-arm64.upx && "${CRASHDIR}/start.sh" restart
 ```
 </details>
 
@@ -75,13 +75,13 @@ curl -fo "${CRASHDIR}/CrashCore.upx" -L https://ghfast.top/https://github.com/Du
 连接 SSH 后执行如下命令：
 ```shell
 # Yacd-meta
-curl -fL https://ghfast.top/https://github.com/DustinWin/proxy-tools/releases/download/Dashboard/Yacd-meta.tar.gz | tar -zx -C "${CRASHDIR}/ui/" && "${CRASHDIR}/start.sh" restart
+curl -fL https://gh-proxy.com/https://github.com/DustinWin/proxy-tools/releases/download/Dashboard/Yacd-meta.tar.gz | tar -zx -C "${CRASHDIR}/ui/" && "${CRASHDIR}/start.sh" restart
 # metacubexd
-curl -fL https://ghfast.top/https://github.com/DustinWin/proxy-tools/releases/download/Dashboard/metacubexd.tar.gz | tar -zx -C "${CRASHDIR}/ui/" && "${CRASHDIR}/start.sh" restart
+curl -fL https://gh-proxy.com/https://github.com/DustinWin/proxy-tools/releases/download/Dashboard/metacubexd.tar.gz | tar -zx -C "${CRASHDIR}/ui/" && "${CRASHDIR}/start.sh" restart
 # zashboard
-curl -fL https://ghfast.top/https://github.com/DustinWin/proxy-tools/releases/download/Dashboard/zashboard.tar.gz | tar -zx -C "${CRASHDIR}/ui/" && "${CRASHDIR}/start.sh" restart
+curl -fL https://gh-proxy.com/https://github.com/DustinWin/proxy-tools/releases/download/Dashboard/zashboard.tar.gz | tar -zx -C "${CRASHDIR}/ui/" && "${CRASHDIR}/start.sh" restart
 # sing-box dashboard
-curl -fL https://ghfast.top/https://github.com/DustinWin/proxy-tools/releases/download/Dashboard/sing-box-dashboard.tar.gz | tar -zx -C "${CRASHDIR}/ui/" && "${CRASHDIR}/start.sh" restart
+curl -fL https://gh-proxy.com/https://github.com/DustinWin/proxy-tools/releases/download/Dashboard/sing-box-dashboard.tar.gz | tar -zx -C "${CRASHDIR}/ui/" && "${CRASHDIR}/start.sh" restart
 ```
 - 注：若使用基于 [Chromium 项目](https://www.chromium.org/Home/)开发的浏览器无法访问在线 Dashboard 面板时，以 [Chrome 浏览器](https://www.google.com/chrome/)为例，需要设置该网址域名“允许显示不安全内容”。方法如下：  
 进入设置 → 隐私和安全 → 网站设置 → 更多内容设置 → 不安全内容（或者地址栏直接打开 chrome://settings/content/insecureContent 进行设置），在“允许显示不安全内容”内添加网址域名如：`metacubex.github.io`
@@ -94,9 +94,9 @@ curl -fL https://ghfast.top/https://github.com/DustinWin/proxy-tools/releases/do
 ```shell
 mkdir -p /data/AdGuardHome
 # AdGuard Home Release 版
-curl -fo /data/AdGuardHome/AdGuardHome -L https://ghfast.top/https://github.com/DustinWin/proxy-tools/releases/download/AdGuardHome/AdGuardHome_release_linux_arm64
+curl -fo /data/AdGuardHome/AdGuardHome -L https://gh-proxy.com/https://github.com/DustinWin/proxy-tools/releases/download/AdGuardHome/AdGuardHome_release_linux_arm64
 # AdGuard Home Beta 版
-curl -fo /data/AdGuardHome/AdGuardHome -L https://ghfast.top/https://github.com/DustinWin/proxy-tools/releases/download/AdGuardHome/AdGuardHome_beta_linux_arm64
+curl -fo /data/AdGuardHome/AdGuardHome -L https://gh-proxy.com/https://github.com/DustinWin/proxy-tools/releases/download/AdGuardHome/AdGuardHome_beta_linux_arm64
 chmod +x /data/AdGuardHome/AdGuardHome
 cat <<'EOF' > /data/AdGuardHome/AdGuardHome.sh
 #!/bin/sh /etc/rc.common
@@ -150,9 +150,9 @@ EOF
 连接 SSH 后执行如下命令：
 ```shell
 # AdGuard Home Release 版
-curl -fo /data/AdGuardHome/AdGuardHome -L https://ghfast.top/https://github.com/DustinWin/proxy-tools/releases/download/AdGuardHome/AdGuardHome_release_linux_arm64
+curl -fo /data/AdGuardHome/AdGuardHome -L https://gh-proxy.com/https://github.com/DustinWin/proxy-tools/releases/download/AdGuardHome/AdGuardHome_release_linux_arm64
 # AdGuard Home Beta 版
-curl -fo /data/AdGuardHome/AdGuardHome -L https://ghfast.top/https://github.com/DustinWin/proxy-tools/releases/download/AdGuardHome/AdGuardHome_beta_linux_arm64
+curl -fo /data/AdGuardHome/AdGuardHome -L https://gh-proxy.com/https://github.com/DustinWin/proxy-tools/releases/download/AdGuardHome/AdGuardHome_beta_linux_arm64
 /data/AdGuardHome/AdGuardHome -s restart
 ```
 </details>
@@ -162,8 +162,8 @@ curl -fo /data/AdGuardHome/AdGuardHome -L https://ghfast.top/https://github.com/
 1. 进入 ShellCrash → 9) 更新与支持 → 2) 切换/更新内核文件 → 6) 使用自定义内核 → 9) 自定义内核链接，输入导入内核命令里的链接并回车，后“请确认该自定义内核的类型”
 2. 连接 SSH 后执行 `vi "${CRASHDIR}/configs/task/task.user"`，按一下 Ins 键（Insert 键），粘贴如下内容：
 ```shell
-201#curl -fL https://ghfast.top/https://github.com/DustinWin/proxy-tools/releases/download/Dashboard/zashboard.tar.gz | tar -zx -C "${CRASHDIR}/ui/" && "${CRASHDIR}/start.sh" restart >/dev/null 2>&1#更新zashboard
-202#curl -fo /data/AdGuardHome/AdGuardHome -L https://ghfast.top/https://github.com/DustinWin/proxy-tools/releases/download/AdGuardHome/AdGuardHome_beta_linux_arm64 && /data/AdGuardHome/AdGuardHome -s restart >/dev/null 2>&1#更新AdGuardHome
+201#curl -fL https://gh-proxy.com/https://github.com/DustinWin/proxy-tools/releases/download/Dashboard/zashboard.tar.gz | tar -zx -C "${CRASHDIR}/ui/" && "${CRASHDIR}/start.sh" restart >/dev/null 2>&1#更新zashboard
+202#curl -fo /data/AdGuardHome/AdGuardHome -L https://gh-proxy.com/https://github.com/DustinWin/proxy-tools/releases/download/AdGuardHome/AdGuardHome_beta_linux_arm64 && /data/AdGuardHome/AdGuardHome -s restart >/dev/null 2>&1#更新AdGuardHome
 ```
 3. 按一下 Esc 键（退出键），输入英文冒号 `:`，继续输入 `wq` 并回车
 4. 执行 `sc`，进入 ShellCrash → 5 配置自动任务 → 1 添加自动任务，选择“8) 自动更新内核”和末尾处添加的定时任务，输入对应的数字并回车后可设置执行条件
