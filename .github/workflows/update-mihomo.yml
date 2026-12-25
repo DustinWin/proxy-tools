@@ -18,6 +18,119 @@ permissions:
   contents: write
 
 jobs:
+  smart_version:
+    runs-on: ubuntu-latest
+    outputs:
+      smart_version: ${{ steps.version.outputs.smart_version }}
+      smart_time: ${{ steps.version.outputs.smart_time}}
+      smart_skip_update: ${{ steps.compare.outputs.skip_update }}
+    steps:
+      - name: Get `mihomo Smart` version and time
+        id: version
+        run: |
+          while true; do
+            releases=$(curl -fsSL https://api.github.com/repos/vernesong/mihomo/releases)
+            smart_version=$(echo "${releases}" | jq -r '[.[] | select(.tag_name=="Prerelease-Alpha")][0].assets[].name' | perl -ne '/(alpha\-)([^.]+)/ && print "$1$2\n"' | head -n 1)
+            if [[ -n "${smart_version}" && "${smart_version}" != "null" ]]; then
+              smart_time=$(echo "${releases}" | jq -r '[.[] | select(.tag_name=="Prerelease-Alpha")][0] | (.updated_at // .created_at)' | xargs -I {} date -d '{} +8 hours' '+%Y-%m-%d')
+              echo "smart_version=${smart_version}" >> "${GITHUB_OUTPUT}"
+              echo "smart_time=${smart_time}" >> "${GITHUB_OUTPUT}"
+              break
+            fi
+            echo "未成功获取到 mihomo Smart 版本号，将在 10 秒后重试..."
+            sleep 10
+          done
+
+      - name: Compare `mihomo Smart` versions with current release
+        id: compare
+        run: |
+          current_body=$(curl -fsSL "https://api.github.com/repos/${{ github.repository }}/releases/tags/mihomo" | jq -r '.body // ""')
+          arch="mihomo Smart|${{ steps.version.outputs.smart_version }}|${{ steps.version.outputs.smart_time }}"
+          IFS="|" read -r name version time <<< "${arch}"
+          if echo "${current_body}" | grep -q "${name}.*${version}.*${time}"; then
+            echo "当前 ${name} 版本已是最新版本 ${version}，无需更新"
+            skip_update=true
+          else
+            echo "当前 ${name} 版本较低，需要更新最新版本至 ${version}"
+            skip_update=false
+          fi
+          echo "skip_update=${skip_update}" >> "${GITHUB_OUTPUT}"
+
+  smart_cross:
+    runs-on: ubuntu-latest
+    if: ${{ needs.smart_version.outputs.smart_skip_update != 'true' }}
+    strategy:
+      matrix:
+        include:
+          # Linux
+          - { name: linux-amd64-v1, goos: linux, goarch: amd64, goamd64: v1 }
+          - { name: linux-amd64-v3, goos: linux, goarch: amd64, goamd64: v3 }
+          - { name: linux-armv5, goos: linux, goarch: arm, goarm: 5 }
+          - { name: linux-armv6, goos: linux, goarch: arm, goarm: 6 }
+          - { name: linux-armv7, goos: linux, goarch: arm, goarm: 7 }
+          - { name: linux-arm64, goos: linux, goarch: arm64 }
+          - { name: linux-mips-softfloat, goos: linux, goarch: mips, gomips: softfloat }
+          - { name: linux-mipsle-softfloat, goos: linux, goarch: mipsle, gomips: softfloat }
+          - { name: linux-mipsle-hardfloat, goos: linux, goarch: mipsle, gomips: hardfloat }
+          # Windows
+          - { name: windows-amd64-v1, goos: windows, goarch: amd64, goamd64: v1 }
+          - { name: windows-amd64-v3, goos: windows, goarch: amd64, goamd64: v3 }
+          - { name: windows-arm64, goos: windows, goarch: arm64 }
+
+      fail-fast: false
+    needs:
+      - smart_version
+    env:
+      GOOS: ${{ matrix.goos }}
+      GOARCH: ${{ matrix.goarch }}
+      GOAMD64: ${{ matrix.goamd64 }}
+      GOARM: ${{ matrix.goarm }}
+      GOMIPS: ${{ matrix.gomips }}
+      CGO_ENABLED: 0
+      smart_VERSION: ${{ needs.smart_version.outputs.smart_version }}
+      smart_TIME: ${{ needs.smart_version.outputs.smart_time }}
+    steps:
+      - name: Checkout `Alpha`
+        uses: actions/checkout@v7
+        with:
+          repository: vernesong/mihomo
+          ref: Alpha
+
+      - name: Get `Go` version
+        id: go
+        run: |
+          echo "go_version=$(curl -fsSL https://raw.githubusercontent.com/vernesong/mihomo/Alpha/.github/workflows/build.yml | sed -n "/go-version: '/p" | awk -F "'" '{print $2}')" >> "${GITHUB_OUTPUT}"
+
+      - name: Setup `Go`
+        uses: actions/setup-go@v7
+        with:
+          go-download-base-url: 'https://github.com/MetaCubeX/go/releases/download/build'
+          go-version: ${{ steps.go.outputs.go_version }}
+
+      - name: Update CA
+        run: |
+          sudo apt-get update && sudo apt-get install ca-certificates
+          sudo update-ca-certificates
+          cp -f /etc/ssl/certs/ca-certificates.crt component/ca/ca-certificates.crt
+
+      - name: Set `build tags`
+        id: tags
+        run: |
+          if [[ "${{ matrix.goos }}" == "linux" ]]; then
+            echo "build_tags=no_fake_tcp,no_naive,no_tailscale,no_zerotier,no_easytier" >> "${GITHUB_OUTPUT}"
+          elif [[ "${{ matrix.goos }}" == "windows" ]]; then
+            echo "build_tags=no_fake_tcp,with_gvisor" >> "${GITHUB_OUTPUT}"
+          fi
+
+      - name: Build `mihomo Smart` core
+        run: go build -v -trimpath -ldflags "-X 'github.com/metacubex/mihomo/constant.Version=${smart_VERSION}' -X 'github.com/metacubex/mihomo/constant.BuildTime=${smart_TIME}' -s -w -buildid=" -tags "${{ steps.tags.outputs.build_tags }}" -o smart
+
+      - name: Upload files to workspace
+        uses: actions/upload-artifact@v7
+        with:
+          name: mihomo-alpha-smart-${{ matrix.name }}
+          path: smart*
+
   meta_version:
     runs-on: ubuntu-latest
     outputs:
@@ -117,7 +230,7 @@ jobs:
         id: tags
         run: |
           if [[ "${{ matrix.goos }}" == "linux" ]]; then
-            echo "build_tags=no_fake_tcp,no_tailscale,no_zerotier,no_easytier" >> "${GITHUB_OUTPUT}"
+            echo "build_tags=no_fake_tcp,no_naive,no_tailscale,no_zerotier,no_easytier" >> "${GITHUB_OUTPUT}"
           elif [[ "${{ matrix.goos }}" == "windows" ]]; then
             echo "build_tags=no_fake_tcp,with_gvisor" >> "${GITHUB_OUTPUT}"
           fi
@@ -230,7 +343,7 @@ jobs:
         id: tags
         run: |
           if [[ "${{ matrix.goos }}" == "linux" ]]; then
-            echo "build_tags=no_fake_tcp,no_tailscale,no_zerotier,no_easytier" >> "${GITHUB_OUTPUT}"
+            echo "build_tags=no_fake_tcp,no_naive,no_tailscale,no_zerotier,no_easytier" >> "${GITHUB_OUTPUT}"
           elif [[ "${{ matrix.goos }}" == "windows" ]]; then
             echo "build_tags=no_fake_tcp,with_gvisor" >> "${GITHUB_OUTPUT}"
           fi
@@ -248,11 +361,16 @@ jobs:
     runs-on: ubuntu-latest
     if: always()
     needs:
+      - smart_version
+      - smart_cross
       - meta_version
       - meta_cross
       - alpha_version
       - alpha_cross
     env:
+      smart_VERSION: ${{ needs.smart_version.outputs.smart_version }}
+      smart_TIME: ${{ needs.smart_version.outputs.smart_time }}
+      smart_SKIP_UPDATE: ${{ needs.smart_version.outputs.smart_skip_update }}
       meta_VERSION: ${{ needs.meta_version.outputs.meta_version }}
       meta_TIME: ${{ needs.meta_version.outputs.meta_time }}
       meta_SKIP_UPDATE: ${{ needs.meta_version.outputs.meta_skip_update }}
@@ -264,10 +382,27 @@ jobs:
         uses: actions/checkout@v7
 
       - name: Download files from workspace
-        if: ${{ env.meta_SKIP_UPDATE != 'true' || env.alpha_SKIP_UPDATE != 'true' }}
+        if: ${{ env.smart_SKIP_UPDATE != 'true' || env.meta_SKIP_UPDATE != 'true' || env.alpha_SKIP_UPDATE != 'true' }}
         uses: actions/download-artifact@v8
         with:
           path: ./tmp/
+
+      - name: Download `mihomo Smart` files
+        if: ${{ env.smart_SKIP_UPDATE != 'true' }}
+        run: |
+          # Linux (Ready for compress cores by `UPX`)
+          mkdir -p ./mihomo/
+          linux_archs=(amd64-v1 amd64-v3 armv5 armv6 armv7 arm64 mips-softfloat mipsle-softfloat mipsle-hardfloat)
+          for i in "${!linux_archs[@]}"; do
+            mv -f "./tmp/mihomo-alpha-smart-linux-${linux_archs[i]}/smart" ./mihomo/mihomo-alpha-smart-linux-${linux_archs[i]}.upx
+            chmod +x ./mihomo/mihomo-alpha-smart-linux-${linux_archs[i]}.upx
+          done
+
+          # Windows
+          windows_archs=(amd64-v1 amd64-v3 arm64)
+          for j in "${!windows_archs[@]}"; do
+            mv -f "./tmp/mihomo-alpha-smart-windows-${windows_archs[j]}/smart" "./mihomo/mihomo-alpha-smart-windows-${windows_archs[j]}.exe"
+          done
 
       - name: Download `mihomo Meta` files
         if: ${{ env.meta_SKIP_UPDATE != 'true' }}
@@ -304,7 +439,7 @@ jobs:
           done
 
       - name: Setup `UPX` and compress `mihomo` files
-        if: ${{ env.meta_SKIP_UPDATE != 'true' || env.alpha_SKIP_UPDATE != 'true' }}
+        if: ${{ env.smart_SKIP_UPDATE != 'true' || env.meta_SKIP_UPDATE != 'true' || env.alpha_SKIP_UPDATE != 'true' }}
         uses: crazy-max/ghaction-upx@v4
         with:
           version: latest
@@ -330,6 +465,7 @@ jobs:
           tag: mihomo
           overwrite: true
           body: |
+            更新 [mihomo Smart 版](https://github.com/vernesong/mihomo)至 ${{ env.smart_VERSION }}，发布于 ${{ env.smart_TIME }}
             更新 [mihomo Meta 版](https://github.com/MetaCubeX/mihomo/tree/Meta)至 v${{ env.meta_VERSION }}，发布于 ${{ env.meta_TIME }}
             更新 [mihomo Alpha 版](https://github.com/MetaCubeX/mihomo/tree/Alpha)至 ${{ env.alpha_VERSION }}，发布于 ${{ env.alpha_TIME }}
           file_glob: true

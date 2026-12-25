@@ -1,16 +1,15 @@
-# 更新 [mihomo 内核](https://github.com/MetaCubeX/mihomo)、[sing-box 内核](https://github.com/SagerNet/sing-box)、[sing-box reF1nd 版内核](https://github.com/reF1nd/sing-box)、Dashboard 面板和 [AdGuard Home](https://github.com/AdguardTeam/AdGuardHome)
+# 更新 [mihomo Smart 版内核](https://github.com/vernesong/mihomo)、[mihomo 内核](https://github.com/MetaCubeX/mihomo)、[sing-box reF1nd 版内核](https://github.com/reF1nd/sing-box)、[sing-box 内核](https://github.com/SagerNet/sing-box)、Dashboard 面板和 [AdGuard Home](https://github.com/AdguardTeam/AdGuardHome)
 # 一、 说明
 每天凌晨（北京时间 UTC+8）自动构建生成：
-1. mihomo [Meta 版](https://github.com/MetaCubeX/mihomo/tree/Meta)和 [Alpha 版](https://github.com/MetaCubeX/mihomo/tree/Alpha)内核
-2. [reF1nd-Stable 版](https://github.com/reF1nd/sing-box/tree/reF1nd-stable)和 [reF1nd-Testing 版](https://github.com/reF1nd/sing-box/tree/reF1nd-testing)内核和 Android 安装包（支持[提供者](https://sing-boxr.dustinwin.cc.cd/zh/configuration/provider/) `providers`，类似于 mihomo 内核的[代理集合](https://wiki.metacubex.one/config/proxy-providers/) `proxy-providers`）
-3. sing-box [Stable 版](https://github.com/SagerNet/sing-box/tree/stable)和 [Testing 版](https://github.com/SagerNet/sing-box/tree/testing)内核
-4. Dashboard 面板：[Yacd-meta](https://github.com/MetaCubeX/Yacd-meta)、[metacubexd](https://github.com/MetaCubeX/metacubexd)、[zashboard](https://github.com/Zephyruso/zashboard) 和 [sing-box dashboard](https://github.com/SagerNet/sing-box-dashboard)
-5. AdGuard Home Release 版和 Beta 版
+1. mihomo [Smart 版](https://github.com/vernesong/mihomo)、[Meta 版](https://github.com/MetaCubeX/mihomo/tree/Meta)和 [Alpha 版](https://github.com/MetaCubeX/mihomo/tree/Alpha)内核
+2. sing-box [reF1nd-Stable 版](https://github.com/reF1nd/sing-box/tree/reF1nd-stable)、[reF1nd-Testing 版](https://github.com/reF1nd/sing-box/tree/reF1nd-testing)、[Stable 版](https://github.com/SagerNet/sing-box/tree/stable)和 [Testing 版](https://github.com/SagerNet/sing-box/tree/testing)内核
+3. Dashboard 面板：[Yacd-meta](https://github.com/MetaCubeX/Yacd-meta)、[metacubexd](https://github.com/MetaCubeX/metacubexd)、[zashboard](https://github.com/Zephyruso/zashboard) 和 [sing-box dashboard](https://github.com/SagerNet/sing-box-dashboard)
+4. AdGuard Home Release 版和 Beta 版
 
 **注：**
 - 1. 本教程中的下载链接以 CPU 架构 ARM64 为例，请注意修改链接后缀
 - 2. 查看 CPU 架构可连接 SSH 后执行命令 `uname -ms`，若执行结果是“linux aarch64”，就是搭载的 ARM64 架构
-- 3. 本项目中 mihomo 内核 Linux 端已精简 [fake_tcp](https://wiki.metacubex.one/config/proxies/hysteria/)（Hysteria 1）、[Tailscale](https://wiki.metacubex.one/config/proxies/tailscale/)、[ZeroTier](https://wiki.metacubex.one/config/proxies/zerotier/)、[EasyTier](https://wiki.metacubex.one/config/proxies/easytier/) 和 [gvisor](https://wiki.metacubex.one/config/inbound/tun/#stack)
+- 3. 本项目中 mihomo 内核 Linux 端已精简 [fake_tcp](https://wiki.metacubex.one/config/proxies/hysteria/)（Hysteria 1）、[Naive](https://wiki.metacubex.one/config/proxies/naive/)、[Tailscale](https://wiki.metacubex.one/config/proxies/tailscale/)、[ZeroTier](https://wiki.metacubex.one/config/proxies/zerotier/)、[EasyTier](https://wiki.metacubex.one/config/proxies/easytier/) 和 [gvisor](https://wiki.metacubex.one/config/inbound/tun/#stack)
 - 4. sing-box 内核 Linux 端已精简 [Tailscale](https://sing-box.sagernet.org/zh/configuration/endpoint/tailscale/) 和 [gvisor](https://sing-box.sagernet.org/configuration/inbound/tun/#stack)
 - 5. 本项目中 mihomo 内核、sing-box 内核和 AdGuard Home 的 Linux 端均采用 [UPX](https://github.com/upx/upx) 压缩方式
 - 6. 对下载源的说明，可[点此](https://proxy-tutorials.dustinwin.cc.cd/about/#%E5%AF%B9%E4%B8%8B%E8%BD%BD%E6%BA%90%E7%9A%84%E8%AF%B4%E6%98%8E)了解
@@ -25,6 +24,8 @@
 ➋ 通过命令导入
 连接 SSH 后执行如下命令：
 ```shell
+# mihomo 内核 Smart 版
+curl -fo /tmp/CrashCore.upx -L https://gh-proxy.com/https://github.com/DustinWin/proxy-tools/releases/download/mihomo/mihomo-alpha-smart-linux-arm64.upx && sc
 # mihomo 内核 Meta 版
 curl -fo /tmp/CrashCore.upx -L https://gh-proxy.com/https://github.com/DustinWin/proxy-tools/releases/download/mihomo/mihomo-meta-linux-arm64.upx && sc
 # mihomo 内核 Alpha 版
@@ -48,6 +49,8 @@ curl -fo /tmp/CrashCore.upx -L https://gh-proxy.com/https://github.com/DustinWin
 ➋ 通过命令升级（ShellCrash → 9 更新/卸载 → 2 切换内核文件，内核版本不会刷新）  
 连接 SSH 后执行如下命令：
 ```shell
+# mihomo 内核 Smart 版
+curl -fo "${CRASHDIR}/CrashCore.upx" -L https://gh-proxy.com/https://github.com/DustinWin/proxy-tools/releases/download/mihomo/mihomo-alpha-smart-linux-arm64.upx && "${CRASHDIR}/start.sh" restart
 # mihomo 内核 Meta 版
 curl -fo "${CRASHDIR}/CrashCore.upx" -L https://gh-proxy.com/https://github.com/DustinWin/proxy-tools/releases/download/mihomo/mihomo-meta-linux-arm64.upx && "${CRASHDIR}/start.sh" restart
 # mihomo 内核 Alpha 版
