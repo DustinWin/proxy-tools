@@ -2,7 +2,7 @@ name: Update sing-box
 on:
   workflow_dispatch:
   schedule:
-    - cron: "30 1 * * *"
+    - cron: "30 0 * * *"
       timezone: "Asia/Shanghai"
   push:
     branches:
@@ -11,6 +11,7 @@ on:
       - "README.md"
       - ".github/workflows/delete-old-workflows.yml"
       - ".github/workflows/update-adguardhome.yml"
+      - ".github/workflows/update-concord.yml"
       - ".github/workflows/update-dashboard.yml"
       - ".github/workflows/update-mihomo.yml"
 

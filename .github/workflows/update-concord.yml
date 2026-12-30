@@ -1,0 +1,111 @@
+name: Update Concord
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 1 * * *"
+      timezone: "Asia/Shanghai"
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - "README.md"
+      - ".github/workflows/delete-old-workflows.yml"
+      - ".github/workflows/update-adguardhome.yml"
+      - ".github/workflows/update-dashboard.yml"
+      - ".github/workflows/update-mihomo.yml"
+      - ".github/workflows/update-singbox.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get `Concord` version and time
+        run: |
+          while true; do
+            latest=$(curl -fsSL https://api.github.com/repos/concord-net/concord/releases/latest)
+            concord_version=$(echo "${latest}" | jq -r '.tag_name')
+            if [[ -n "${concord_version}" && "${concord_version}" != "null" ]]; then
+              concord_time=$(echo "${latest}" | jq -r '.published_at // .created_at' | xargs -I {} date -d '{} +8 hours' '+%Y-%m-%d')
+              echo "concord_version=${concord_version}" >> "${GITHUB_ENV}"
+              echo "concord_time=${concord_time}" >> "${GITHUB_ENV}"
+              break
+            fi
+            echo "未成功获取到 Concord 版本号，将在 10 秒后重试..."
+            sleep 10
+          done
+        shell: bash
+
+      - name: Compare `Concord` versions with current release
+        run: |
+          current_body=$(curl -fsSL "https://api.github.com/repos/${{ github.repository }}/releases/tags/Concord" | jq -r '.body // ""')
+          arch="Concord|${concord_version}|${concord_time}"
+          IFS="|" read -r name version time <<< "${arch}"
+          if echo "${current_body}" | grep -q "${name}.*${version}.*${time}"; then
+            echo "当前 ${name} 版本已是最新版本 ${version}，无需更新"
+            skip_update=true
+          else
+            echo "当前 ${name} 版本较低，需要更新最新版本至 ${version}"
+            skip_update=false
+          fi
+          echo "skip_update=${skip_update}" >> "${GITHUB_ENV}"
+
+      - name: Download and compress `Concord`
+        if: ${{ env.skip_update != 'true' }}
+        run: |
+          mkdir -p ./tmp/ ./Concord/
+          # Linux
+          old_archs=(aarch64-unknown-linux-musl x86_64-unknown-linux-musl)
+          new_archs=(linux-arm64 linux-amd64)
+          for i in "${!old_archs[@]}"; do
+            old_arch="${old_archs[$i]}"
+            new_arch="${new_archs[$i]}"
+            mkdir -p "./tmp/${old_arch}/"
+            curl -fL "https://github.com/concord-net/concord/releases/download/${concord_version//+/%2B}/concord-${concord_version//+/.}-${old_arch}.tar.gz" | tar -zx -C "./tmp/${old_arch}/"
+            mv -f "./tmp/${old_arch}/concord" "./Concord/concord-${new_arch}.upx"
+          done
+
+          # Windows
+          old_archs=(aarch64-pc-windows-msvc x86_64-pc-windows-msvc)
+          new_archs=(windows-arm64 windows-amd64)
+          for i in "${!old_archs[@]}"; do
+            old_arch="${old_archs[$i]}"
+            new_arch="${new_archs[$i]}"
+            mkdir -p "./tmp/${old_arch}/"
+            curl -fo "./tmp/${old_arch}/concord.zip" -L "https://github.com/concord-net/concord/releases/download/${concord_version//+/%2B}/concord-${concord_version//+/.}-${old_arch}.zip"
+            unzip -q -o "./tmp/${old_arch}/concord.zip" -d "./tmp/${old_arch}/"
+            mv -f "./tmp/${old_arch}/concord.exe" "./Concord/concord-${new_arch}.exe"
+          done
+          rm -rf ./tmp*
+
+      - name: Setup `UPX` and compress `Concord` files
+        if: ${{ env.skip_update != 'true' }}
+        uses: crazy-max/ghaction-upx@v4
+        with:
+          version: latest
+          files: ./Concord/*.upx
+
+      - name: Check if `Concord` files exist
+        run: |
+          if ls ./Concord/* >/dev/null 2>&1; then
+            echo "Concord 文件夹内存在新内核文件，需要上传"
+            echo "concord_exist=true" >> "${GITHUB_ENV}"
+          else
+            echo "Concord 文件夹内没有新内核文件，无需上传"
+            echo "concord_exist=false" >> "${GITHUB_ENV}"
+          fi
+
+      - name: Release and upload `Concord` assets
+        if: ${{ env.concord_exist == 'true' }}
+        uses: svenstaro/upload-release-action@v2
+        with:
+          repo_token: ${{ secrets.GITHUB_TOKEN }}
+          release_name: Concord
+          tag: Concord
+          overwrite: true
+          body: |
+            更新 [Concord](https://github.com/concord-net/concord)至 ${{ env.concord_version }}，发布于 ${{ env.concord_time }}
+          file_glob: true
+          file: ./Concord/*

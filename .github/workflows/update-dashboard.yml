@@ -11,6 +11,7 @@ on:
       - "README.md"
       - ".github/workflows/delete-old-workflows.yml"
       - ".github/workflows/update-adguardhome.yml"
+      - ".github/workflows/update-concord.yml"
       - ".github/workflows/update-mihomo.yml"
       - ".github/workflows/update-singbox.yml"
 
