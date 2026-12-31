@@ -2,7 +2,7 @@ name: Update mihomo
 on:
   workflow_dispatch:
   schedule:
-    - cron: "0 1 * * *"
+    - cron: "0 0 * * *"
       timezone: "Asia/Shanghai"
   push:
     branches:
@@ -11,6 +11,7 @@ on:
       - "README.md"
       - ".github/workflows/delete-old-workflows.yml"
       - ".github/workflows/update-adguardhome.yml"
+      - ".github/workflows/update-concord.yml"
       - ".github/workflows/update-dashboard.yml"
       - ".github/workflows/update-singbox.yml"
 
@@ -28,23 +29,16 @@ jobs:
       - name: Get `mihomo Smart` version and time
         id: version
         run: |
-          while true; do
-            releases=$(curl -fsSL https://api.github.com/repos/vernesong/mihomo/releases)
-            smart_version=$(echo "${releases}" | jq -r '[.[] | select(.tag_name=="Prerelease-Alpha")][0].assets[].name' | perl -ne '/(alpha\-)([^.]+)/ && print "$1$2\n"' | head -n 1)
-            if [[ -n "${smart_version}" && "${smart_version}" != "null" ]]; then
-              smart_time=$(echo "${releases}" | jq -r '[.[] | select(.tag_name=="Prerelease-Alpha")][0] | (.updated_at // .created_at)' | xargs -I {} date -d '{} +8 hours' '+%Y-%m-%d')
-              echo "smart_version=${smart_version}" >> "${GITHUB_OUTPUT}"
-              echo "smart_time=${smart_time}" >> "${GITHUB_OUTPUT}"
-              break
-            fi
-            echo "未成功获取到 mihomo Smart 版本号，将在 10 秒后重试..."
-            sleep 10
-          done
+          smart=$(curl -fsSL --connect-timeout 5 --retry 5 -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" -H "Accept: application/vnd.github+json" https://api.github.com/repos/vernesong/mihomo/releases)
+          smart_version=$(echo "${smart}" | jq -r '[.[] | select(.tag_name=="Prerelease-Alpha")][0].assets[].name' | perl -ne '/(alpha\-)([^.]+)/ && print "$1$2\n"' | head -n 1)
+          smart_time=$(echo "${smart}" | jq -r '[.[] | select(.tag_name=="Prerelease-Alpha")][0] | (.updated_at // .created_at)' | xargs -I {} date -d '{} +8 hours' '+%Y-%m-%d')
+          echo "smart_version=${smart_version}" >> "${GITHUB_OUTPUT}"
+          echo "smart_time=${smart_time}" >> "${GITHUB_OUTPUT}"
 
       - name: Compare `mihomo Smart` versions with current release
         id: compare
         run: |
-          current_body=$(curl -fsSL "https://api.github.com/repos/${{ github.repository }}/releases/tags/mihomo" | jq -r '.body // ""')
+          current_body=$(curl -fsSL --connect-timeout 5 --retry 5 -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/${{ github.repository }}/releases/tags/mihomo" | jq -r '.body // ""')
           arch="mihomo Smart|${{ steps.version.outputs.smart_version }}|${{ steps.version.outputs.smart_time }}"
           IFS="|" read -r name version time <<< "${arch}"
           if echo "${current_body}" | grep -q "${name}.*${version}.*${time}"; then
@@ -141,23 +135,16 @@ jobs:
       - name: Get `mihomo Meta` version and time
         id: version
         run: |
-          while true; do
-            latest=$(curl -fsSL https://api.github.com/repos/MetaCubeX/mihomo/releases/latest)
-            meta_version=$(echo "${latest}" | jq -r '.tag_name' | sed 's/^v//')
-            if [[ -n "${meta_version}" && "${meta_version}" != "null" ]]; then
-              meta_time=$(echo "${latest}" | jq -r '.published_at // .created_at' | xargs -I {} date -d '{} +8 hours' '+%Y-%m-%d')
-              echo "meta_version=${meta_version}" >> "${GITHUB_OUTPUT}"
-              echo "meta_time=${meta_time}" >> "${GITHUB_OUTPUT}"
-              break
-            fi
-            echo "未成功获取到 mihomo Meta 版本号，将在 10 秒后重试..."
-            sleep 10
-          done
+          meta=$(curl -fsSL --connect-timeout 5 --retry 5 -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" -H "Accept: application/vnd.github+json" https://api.github.com/repos/MetaCubeX/mihomo/releases/latest)
+          meta_version=$(echo "${meta}" | jq -r '.tag_name' | sed 's/^v//')
+          meta_time=$(echo "${meta}" | jq -r '.published_at // .created_at' | xargs -I {} date -d '{} +8 hours' '+%Y-%m-%d')
+          echo "meta_version=${meta_version}" >> "${GITHUB_OUTPUT}"
+          echo "meta_time=${meta_time}" >> "${GITHUB_OUTPUT}"
 
       - name: Compare `mihomo Meta` versions with current release
         id: compare
         run: |
-          current_body=$(curl -fsSL "https://api.github.com/repos/${{ github.repository }}/releases/tags/mihomo" | jq -r '.body // ""')
+          current_body=$(curl -fsSL --connect-timeout 5 --retry 5 -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/${{ github.repository }}/releases/tags/mihomo" | jq -r '.body // ""')
           arch="mihomo Meta|${{ steps.version.outputs.meta_version }}|${{ steps.version.outputs.meta_time }}"
           IFS="|" read -r name version time <<< "${arch}"
           if echo "${current_body}" | grep -q "${name}.*${version}.*${time}"; then
@@ -254,23 +241,16 @@ jobs:
       - name: Get `mihomo Alpha` version and time
         id: version
         run: |
-          while true; do
-            releases=$(curl -fsSL https://api.github.com/repos/MetaCubeX/mihomo/releases)
-            alpha_version=$(echo "${releases}" | jq -r '[.[] | select(.tag_name=="Prerelease-Alpha")][0].assets[].name' | perl -ne '/(alpha\-)([^.]+)/ && print "$1$2\n"' | head -n 1)
-            if [[ -n "${alpha_version}" && "${alpha_version}" != "null" ]]; then
-              alpha_time=$(echo "${releases}" | jq -r '[.[] | select(.tag_name=="Prerelease-Alpha")][0] | (.updated_at // .created_at)' | xargs -I {} date -d '{} +8 hours' '+%Y-%m-%d')
-              echo "alpha_version=${alpha_version}" >> "${GITHUB_OUTPUT}"
-              echo "alpha_time=${alpha_time}" >> "${GITHUB_OUTPUT}"
-              break
-            fi
-            echo "未成功获取到 mihomo Alpha 版本号，将在 10 秒后重试..."
-            sleep 10
-          done
+          alpha=$(curl -fsSL --connect-timeout 5 --retry 5 -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" -H "Accept: application/vnd.github+json" https://api.github.com/repos/MetaCubeX/mihomo/releases)
+          alpha_version=$(echo "${alpha}" | jq -r '[.[] | select(.tag_name=="Prerelease-Alpha")][0].assets[].name' | perl -ne '/(alpha\-)([^.]+)/ && print "$1$2\n"' | head -n 1)
+          alpha_time=$(echo "${alpha}" | jq -r '[.[] | select(.tag_name=="Prerelease-Alpha")][0] | (.updated_at // .created_at)' | xargs -I {} date -d '{} +8 hours' '+%Y-%m-%d')
+          echo "alpha_version=${alpha_version}" >> "${GITHUB_OUTPUT}"
+          echo "alpha_time=${alpha_time}" >> "${GITHUB_OUTPUT}"
 
       - name: Compare `mihomo Alpha` versions with current release
         id: compare
         run: |
-          current_body=$(curl -fsSL "https://api.github.com/repos/${{ github.repository }}/releases/tags/mihomo" | jq -r '.body // ""')
+          current_body=$(curl -fsSL --connect-timeout 5 --retry 5 -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/${{ github.repository }}/releases/tags/mihomo" | jq -r '.body // ""')
           arch="mihomo Alpha|${{ steps.version.outputs.alpha_version }}|${{ steps.version.outputs.alpha_time }}"
           IFS="|" read -r name version time <<< "${arch}"
           if echo "${current_body}" | grep -q "${name}.*${version}.*${time}"; then

@@ -2,7 +2,7 @@ name: Update AdGuard Home
 on:
   workflow_dispatch:
   schedule:
-    - cron: "30 2 * * *"
+    - cron: "30 1 * * *"
       timezone: "Asia/Shanghai"
   push:
     branches:
@@ -10,6 +10,7 @@ on:
     paths-ignore:
       - "README.md"
       - ".github/workflows/delete-old-workflows.yml"
+      - ".github/workflows/update-concord.yml"
       - ".github/workflows/update-dashboard.yml"
       - ".github/workflows/update-mihomo.yml"
       - ".github/workflows/update-singbox.yml"
@@ -29,23 +30,16 @@ jobs:
       - name: Get `AdGuard Home Release` version and time
         id: version
         run: |
-          while true; do
-            latest=$(curl -fsSL https://api.github.com/repos/AdguardTeam/AdGuardHome/releases/latest)
-            release_version=$(echo "${latest}" | jq -r '.tag_name')
-            if [[ -n "${release_version}" && "${release_version}" != "null" ]]; then
-              release_time=$(echo "${latest}" | jq -r '.published_at // .created_at' | xargs -I {} date -d '{} +8 hours' '+%Y-%m-%d')
-              echo "release_version=${release_version}" >> "${GITHUB_OUTPUT}"
-              echo "release_time=${release_time}" >> "${GITHUB_OUTPUT}"
-              break
-            fi
-            echo "未成功获取到 AdGuard Home Release 版本号，将在 10 秒后重试..."
-            sleep 10
-          done
+          release=$(curl -fsSL --connect-timeout 5 --retry 5 -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" -H "Accept: application/vnd.github+json" https://api.github.com/repos/AdguardTeam/AdGuardHome/releases/latest)
+          release_version=$(echo "${release}" | jq -r '.tag_name')
+          release_time=$(echo "${release}" | jq -r '.published_at // .created_at' | xargs -I {} date -d '{} +8 hours' '+%Y-%m-%d')
+          echo "release_version=${release_version}" >> "${GITHUB_OUTPUT}"
+          echo "release_time=${release_time}" >> "${GITHUB_OUTPUT}"
 
       - name: Compare `AdGuard Home Release` version with current release
         id: compare
         run: |
-          current_body=$(curl -fsSL "https://api.github.com/repos/${{ github.repository }}/releases/tags/AdGuardHome" | jq -r '.body // ""')
+          current_body=$(curl -fsSL --connect-timeout 5 --retry 5 -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/${{ github.repository }}/releases/tags/AdGuardHome" | jq -r '.body // ""')
           arch="AdGuard Home Release|${{ steps.version.outputs.release_version }}|${{ steps.version.outputs.release_time }}"
           IFS="|" read -r name version time <<< "${arch}"
           if echo "${current_body}" | grep -q "${name}.*${version}.*${time}"; then
@@ -136,23 +130,16 @@ jobs:
       - name: Get `AdGuard Home Beta` version and time
         id: version
         run: |
-          while true; do
-            releases=$(curl -fsSL https://api.github.com/repos/AdguardTeam/AdGuardHome/releases)
-            beta_version=$(echo "${releases}" | jq -r '[.[] | select(.tag_name | contains("b"))][0].tag_name')
-            if [[ -n "${beta_version}" && "${beta_version}" != "null" ]]; then
-              beta_time=$(echo "${releases}" | jq -r '[.[] | select(.tag_name | contains("b"))][0] | (.published_at // .created_at)' | xargs -I {} date -d '{} +8 hours' '+%Y-%m-%d')
-              echo "beta_version=${beta_version}" >> "${GITHUB_OUTPUT}"
-              echo "beta_time=${beta_time}" >> "${GITHUB_OUTPUT}"
-              break
-            fi
-            echo "未成功获取到 AdGuard Home Beta 版本号，将在 10 秒后重试..."
-            sleep 10
-          done
+          beta=$(curl -fsSL --connect-timeout 5 --retry 5 -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" -H "Accept: application/vnd.github+json" https://api.github.com/repos/AdguardTeam/AdGuardHome/releases)
+          beta_version=$(echo "${beta}" | jq -r '[.[] | select(.tag_name | contains("b"))][0].tag_name')
+          beta_time=$(echo "${beta}" | jq -r '[.[] | select(.tag_name | contains("b"))][0] | (.published_at // .created_at)' | xargs -I {} date -d '{} +8 hours' '+%Y-%m-%d')
+          echo "beta_version=${beta_version}" >> "${GITHUB_OUTPUT}"
+          echo "beta_time=${beta_time}" >> "${GITHUB_OUTPUT}"
 
       - name: Compare `AdGuard Home Beta` version with current release
         id: compare
         run: |
-          current_body=$(curl -fsSL "https://api.github.com/repos/${{ github.repository }}/releases/tags/AdGuardHome" | jq -r '.body // ""')
+          current_body=$(curl -fsSL --connect-timeout 5 --retry 5 -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/${{ github.repository }}/releases/tags/AdGuardHome" | jq -r '.body // ""')
           arch="AdGuard Home Beta|${{ steps.version.outputs.beta_version }}|${{ steps.version.outputs.beta_time }}"
           IFS="|" read -r name version time <<< "${arch}"
           if echo "${current_body}" | grep -q "${name}.*${version}.*${time}"; then

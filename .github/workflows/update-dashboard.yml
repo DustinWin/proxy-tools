@@ -11,6 +11,7 @@ on:
       - "README.md"
       - ".github/workflows/delete-old-workflows.yml"
       - ".github/workflows/update-adguardhome.yml"
+      - ".github/workflows/update-concord.yml"
       - ".github/workflows/update-mihomo.yml"
       - ".github/workflows/update-singbox.yml"
 
@@ -26,34 +27,30 @@ jobs:
 
       - name: Set variables
         run: |
-          while true; do
-            yacd_meta_version=$(curl -fsSL https://api.github.com/repos/MetaCubeX/Yacd-meta/releases/latest | jq -r '.tag_name')
-            metacubexd_version=$(curl -fsSL https://api.github.com/repos/MetaCubeX/metacubexd/releases/latest | jq -r '.tag_name')
-            zashboard_version=$(curl -fsSL https://api.github.com/repos/Zephyruso/zashboard/releases/latest | jq -r '.tag_name')
-            singbox_dashboard_version=$(curl -fsSL https://api.github.com/repos/SagerNet/sing-box-dashboard/commits/gh-pages | jq -r '.sha[:7]')
-            if [[ -n "${yacd_meta_version}" && "${yacd_meta_version}" != "null" && -n "${metacubexd_version}" && "${metacubexd_version}" != "null" && -n "${zashboard_version}" && "${zashboard_version}" != "null" && -n "${singbox_dashboard_version}" && "${singbox_dashboard_version}" != "null" ]]; then
-              yacd_meta_time=$(curl -fsSL https://api.github.com/repos/MetaCubeX/Yacd-meta/commits/gh-pages | jq -r '.commit.committer.date' | xargs -I {} date -d '{} +8 hours' '+%Y-%m-%d')
-              echo "yacd_meta_version=${yacd_meta_version}" >> "${GITHUB_ENV}"
-              echo "yacd_meta_time=${yacd_meta_time}" >> "${GITHUB_ENV}"
-              metacubexd_time=$(curl -fsSL https://api.github.com/repos/MetaCubeX/metacubexd/commits/gh-pages | jq -r '.commit.committer.date' | xargs -I {} date -d '{} +8 hours' '+%Y-%m-%d')
-              echo "metacubexd_version=${metacubexd_version}" >> "${GITHUB_ENV}"
-              echo "metacubexd_time=${metacubexd_time}" >> "${GITHUB_ENV}"
-              zashboard_time=$(curl -fsSL https://api.github.com/repos/Zephyruso/zashboard/commits/gh-pages-cdn-fonts | jq -r '.commit.committer.date' | xargs -I {} date -d '{} +8 hours' '+%Y-%m-%d')
-              echo "zashboard_version=${zashboard_version}" >> "${GITHUB_ENV}"
-              echo "zashboard_time=${zashboard_time}" >> "${GITHUB_ENV}"
-              singbox_dashboard_time=$(curl -fsSL https://api.github.com/repos/SagerNet/sing-box-dashboard/commits/gh-pages | jq -r '.commit.committer.date' | xargs -I {} date -d '{} +8 hours' '+%Y-%m-%d')
-              echo "singbox_dashboard_version=${singbox_dashboard_version}" >> "${GITHUB_ENV}"
-              echo "singbox_dashboard_time=${singbox_dashboard_time}" >> "${GITHUB_ENV}"
-              break
-            fi
-            echo "未获取到面板版本号，将在 10 秒后重试..."
-            sleep 10
-          done
-        shell: bash
+          yacd_meta_version=$(curl -fsSL --connect-timeout 5 --retry 5 -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" -H "Accept: application/vnd.github+json" https://api.github.com/repos/MetaCubeX/Yacd-meta/releases/latest | jq -r '.tag_name')
+          yacd_meta_time=$(curl -fsSL --connect-timeout 5 --retry 5 -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" -H "Accept: application/vnd.github+json" https://api.github.com/repos/MetaCubeX/Yacd-meta/commits/gh-pages | jq -r '.commit.committer.date' | xargs -I {} date -d '{} +8 hours' '+%Y-%m-%d')
+          echo "yacd_meta_version=${yacd_meta_version}" >> "${GITHUB_ENV}"
+          echo "yacd_meta_time=${yacd_meta_time}" >> "${GITHUB_ENV}"
+
+          metacubexd_version=$(curl -fsSL --connect-timeout 5 --retry 5 -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" -H "Accept: application/vnd.github+json" https://api.github.com/repos/MetaCubeX/metacubexd/releases/latest | jq -r '.tag_name')
+          metacubexd_time=$(curl -fsSL --connect-timeout 5 --retry 5 -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" -H "Accept: application/vnd.github+json" https://api.github.com/repos/MetaCubeX/metacubexd/commits/gh-pages | jq -r '.commit.committer.date' | xargs -I {} date -d '{} +8 hours' '+%Y-%m-%d')
+          echo "metacubexd_version=${metacubexd_version}" >> "${GITHUB_ENV}"
+          echo "metacubexd_time=${metacubexd_time}" >> "${GITHUB_ENV}"
+
+          zashboard_version=$(curl -fsSL --connect-timeout 5 --retry 5 -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" -H "Accept: application/vnd.github+json" https://api.github.com/repos/Zephyruso/zashboard/releases/latest | jq -r '.tag_name')
+          zashboard_time=$(curl -fsSL --connect-timeout 5 --retry 5 -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" -H "Accept: application/vnd.github+json" https://api.github.com/repos/Zephyruso/zashboard/commits/gh-pages-cdn-fonts | jq -r '.commit.committer.date' | xargs -I {} date -d '{} +8 hours' '+%Y-%m-%d')
+          echo "zashboard_version=${zashboard_version}" >> "${GITHUB_ENV}"
+          echo "zashboard_time=${zashboard_time}" >> "${GITHUB_ENV}"
+
+          singbox_dashboard=$(curl -fsSL --connect-timeout 5 --retry 5 -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" -H "Accept: application/vnd.github+json" https://api.github.com/repos/SagerNet/sing-box-dashboard/commits/gh-pages)
+          singbox_dashboard_version=$(echo "${singbox_dashboard}" | jq -r '.sha[:7]')
+          singbox_dashboard_time=$(echo "${singbox_dashboard}" | jq -r '.commit.committer.date' | xargs -I {} date -d '{} +8 hours' '+%Y-%m-%d')
+          echo "singbox_dashboard_version=${singbox_dashboard_version}" >> "${GITHUB_ENV}"
+          echo "singbox_dashboard_time=${singbox_dashboard_time}" >> "${GITHUB_ENV}"
 
       - name: Compare `Dashboard` versions with current release
         run: |
-          current_body=$(curl -fsSL "https://api.github.com/repos/${{ github.repository }}/releases/tags/Dashboard" | jq -r '.body // ""')
+          current_body=$(curl -fsSL --connect-timeout 5 --retry 5 -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/${{ github.repository }}/releases/tags/Dashboard" | jq -r '.body // ""')
           archs=(
             "Yacd-meta|${yacd_meta_version}|${yacd_meta_time}"
             "metacubexd|${metacubexd_version}|${metacubexd_time}"
